@@ -316,7 +316,9 @@ public sealed class RawInputService : IInputCapture, IDisposable
                 mouse.lLastX,
                 mouse.lLastY,
                 timestamp,
-                _mouseBuffer);
+                _mouseBuffer,
+                header.hDevice,
+                mouse.ulExtraInformation);
 
             var position = _mouseBuffer.Any(item => item is MouseMoveEvent or MouseButtonEvent)
                 ? _displayLayout.GetCursorPosition()

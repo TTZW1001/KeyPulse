@@ -26,8 +26,12 @@ public sealed class RawMouseParser
         int lastX,
         int lastY,
         DateTimeOffset timestamp,
-        ICollection<InputEvent> output)
+        ICollection<InputEvent> output,
+        IntPtr device = default,
+        uint extraInformation = 0)
     {
+        buttonFlags = MouseInputCompatibility.FilterButtonFlags(buttonFlags, device, extraInformation);
+
         if ((buttonFlags & LeftDown) != 0)
         {
             output.Add(Button(MouseButton.Left, MouseButtonAction.Down, timestamp));

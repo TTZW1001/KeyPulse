@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$Configuration = "Release",
+    [ValidateSet("win-x64")]
     [string]$Runtime = "win-x64",
     [string]$IsccPath = ""
 )
@@ -13,6 +14,9 @@ $checksumsPath = Join-Path $releaseDirectory "checksums.txt"
 
 foreach ($path in @($publishDirectory, $releaseDirectory)) {
     if (Test-Path -LiteralPath $path) {
+        if ((Get-Item -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "Refusing to clean a linked output directory: $path"
+        }
         Remove-Item -LiteralPath $path -Recurse -Force
     }
 }
@@ -49,8 +53,12 @@ if (-not [string]::IsNullOrWhiteSpace($IsccPath)) {
     }
 }
 else {
-    throw "Inno Setup 6 was not found; KeyPulse ships only the self-contained installer."
+    throw "Inno Setup 6 was not found. Specify the compiler path with -IsccPath."
 }
+
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$portablePath = Join-Path $releaseDirectory "KeyPulse-Portable-x64.zip"
+[IO.Compression.ZipFile]::CreateFromDirectory($publishDirectory, $portablePath)
 
 $artifacts = Get-ChildItem -LiteralPath $releaseDirectory -File |
     Where-Object { $_.Name -ne "checksums.txt" } |

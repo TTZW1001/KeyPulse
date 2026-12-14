@@ -1,6 +1,6 @@
 # KeyPulse Development Status
 
-Current Phase: P26 — V1.3.1 mouse-page rendering performance
+Current Phase: P27 — V1.3.2 MouseInc right-click compatibility
 
 ## Completed
 
@@ -31,10 +31,11 @@ Current Phase: P26 — V1.3.1 mouse-page rendering performance
 - P24 V1.2.1 interface consistency and preference persistence
 - P25 V1.3.0 activity insight, reports, and heatmap personalization
 - P26 V1.3.1 mouse-page rendering performance
+- P27 V1.3.2 MouseInc right-click compatibility and portable packaging
 
-## Last Verified Commit
+## Release verification
 
-V1.3.1 release candidate — verified with 165 Release tests and an automated mouse-page scroll benchmark
+V1.3.2 candidate — see [MouseInc compatibility and verification](P27_V132_MOUSEINC.md).
 
 ## Known Issues
 

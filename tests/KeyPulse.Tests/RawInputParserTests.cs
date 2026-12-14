@@ -51,6 +51,32 @@ public class RawMouseParserTests
 {
     private readonly RawMouseParser _parser = new();
 
+    [Theory]
+    [InlineData(0, 0u)]
+    [InlineData(0, 0x12345678u)]
+    [InlineData(1, 0x1603ABD9u)]
+    public void RightClick_OtherSourcesArePreserved(int device, uint extra)
+    {
+        var events = new List<InputEvent>();
+        _parser.Parse(0, RawMouseParser.RightDown, 0, 0, 0, DateTimeOffset.UnixEpoch, events, (IntPtr)device, extra);
+        _parser.Parse(0, RawMouseParser.RightUp, 0, 0, 0, DateTimeOffset.UnixEpoch, events, (IntPtr)device, extra);
+        Assert.Equal(new[] { MouseButtonAction.Down, MouseButtonAction.Up },
+            events.Cast<MouseButtonEvent>().Select(button => button.Action));
+    }
+
+    [Fact]
+    public void MouseInc_OnlyRightTransitionsAreRemovedFromCombinedPacket()
+    {
+        var events = new List<InputEvent>();
+        const ushort flags = RawMouseParser.RightDown | RawMouseParser.RightUp |
+            RawMouseParser.LeftDown | RawMouseParser.Wheel;
+        _parser.Parse(0, flags, 120, 2, 3, DateTimeOffset.UnixEpoch, events, IntPtr.Zero, 0x1603ABD9);
+        Assert.Collection(events,
+            item => Assert.Equal(MouseButton.Left, Assert.IsType<MouseButtonEvent>(item).Button),
+            item => Assert.Equal(120, Assert.IsType<MouseWheelEvent>(item).Delta),
+            item => Assert.Equal(2, Assert.IsType<MouseMoveEvent>(item).DeltaX));
+    }
+
     [Fact]
     public void EmitsButtonDownAndUp_ForGestureClassification()
     {
